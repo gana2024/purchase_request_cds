@@ -1,0 +1,17 @@
+<odoo>
+    <menuitem id="menu_purchase_request_root" name="Purchase Requests" sequence="10"
+              web_icon="purchase_request,static/description/request-for-proposal.png"/>
+    <menuitem id="menu_purchase_request" name="Requests" parent="menu_purchase_request_root" action="action_all_purchase_request"/>
+
+    <menuitem id="all_requests_menu"
+              name="All Requests"
+              parent="menu_purchase_request"
+              action="action_all_purchase_request"
+              groups="purchase_request.group_purchase_manager,purchase_request.group_department_manager"/>
+
+    <menuitem id="my_requests_menu"
+              name="My Requests"
+              parent="menu_purchase_request"
+              action="action_my_purchase_request"
+              groups="purchase_request.group_employees"/>
+</odoo>

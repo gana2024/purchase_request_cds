@@ -1,0 +1,18 @@
+<odoo>
+    <record id="view_purchase_request_justification_wizard_form" model="ir.ui.view">
+    <field name="name">purchase.request.justification.wizard.form</field>
+    <field name="model">purchase.request.justification.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Enter Justification">
+            <group>
+                <field name="justification" placeholder="Required if total amount exceeds $5,000"/>
+            </group>
+            <footer>
+                <button string="Confirm" type="object" name="action_confirm" class="btn-primary"/>
+                <button string="Cancel" class="btn-secondary" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+
+</odoo>

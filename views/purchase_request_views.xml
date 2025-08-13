@@ -1,0 +1,176 @@
+<odoo>
+    <record id="view_purchase_request_tree" model="ir.ui.view">
+        <field name="name">purchase.request.tree</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+            <tree string="Purchase Requests" default_order="create_date desc">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="department_id"/>
+                <field name="requested_by"/>
+                <field name="total_amount"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_purchase_request_form" model="ir.ui.view">
+        <field name="name">purchase.request.form</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Request">
+                <header>
+
+                    <button name="action_submit" type="object" string="Submit Request" class="btn-primary"
+                        invisible="state != 'draft'"
+                        groups="purchase_request.group_employees"/>
+
+                    <button name="action_dept_approve" type="object" string="Department Approve" class="btn-success"
+                        invisible="state != 'submitted'"
+                        groups="purchase_request.group_department_manager"/>
+
+                    <button name="action_purchase_approve" type="object" string="Purchase Approve" class="btn-success"
+                        invisible="state != 'dept_approved'"
+                        groups="purchase_request.group_purchase_manager"/>
+
+                    <button name="action_reject" type="object" string="Reject" class="btn-danger"
+                        invisible="state not in ('submitted', 'dept_approved')"
+                        groups="purchase_request.group_department_manager,purchase_request.group_purchase_manager"/>
+
+                    <button name="action_create_po" type="object" string="Create PO" class="btn-secondary"
+                        invisible="state != 'purchase_approved'"
+                        groups="purchase_request.group_purchase_manager"/>
+
+                    <button name="action_set_draft" type="object" string="Set to Draft" class="btn-secondary"
+                        invisible="state in ('draft','converted')"
+                        groups="purchase_request.group_employees"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase_order"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-shopping-cart"
+                                invisible="purchase_order_id == 'converted'">
+                            <field name="purchase_order_id" widget="statinfo" string="Purchase Order"/>
+                        </button>
+                    </div>
+                        <group>
+                            <group>
+                            <field name="name"/>
+                            <field name="request_date"/>
+                            <field name="requested_by"/>
+                            <field name="department_id"/>
+                            <field name="justification" invisible="state != 'submitted'"/>
+                        </group>
+                        <group>
+                            <field name="total_amount" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                            <field name="requires_budget_check" readonly="1"/>
+                            <field name="priority" options="{'horizontal':true}" widget="radio"/>
+                            <field name="rejection_reason" invisible="state != 'rejected'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Request Lines">
+                            <field name="line_ids" context="{'default_request_id': active_id}">
+                                <tree>
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="estimated_price"/>
+                                    <field name="line_total"/>
+                                    <field name="supplier_id"/>
+                                </tree>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="product_id"/>
+                                            <field name="description"/>
+                                            <field name="quantity"/>
+                                            <field name="uom_id"/>
+                                            <field name="estimated_price"/>
+                                            <field name="line_total" readonly="1"/>
+                                            <field name="supplier_id"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_purchase_request_search" model="ir.ui.view">
+        <field name="name">purchase.request.search</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Purchase Requests">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="requested_by"/>
+                <field name="state"/>
+                <filter string="My Requests" name="my_requests" domain="[('requested_by','=',uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="group_department" domain="[]" context="{'group_by':'department_id'}"/>
+                    <filter string="State" name="group_state" domain="[]" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_purchase_request_kanban" model="ir.ui.view">
+        <field name="name">purchase.request.kanban</field>
+        <field name="model">purchase.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="requested_by"/>
+                <field name="total_amount"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong><br/>
+                            <span><field name="department_id"/></span><br/>
+                            <span>Requested by: <field name="requested_by"/></span><br/>
+                            <span>Total: <field name="total_amount"/></span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_all_purchase_request" model="ir.actions.act_window">
+        <field name="name">Purchase Requests</field>
+        <field name="res_model">purchase.request</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="help" type="html">
+            <p>Create and manage purchase requests.</p>
+        </field>
+    </record>
+
+    <record id="action_my_purchase_request" model="ir.actions.act_window">
+        <field name="name">Purchase Requests</field>
+        <field name="res_model">purchase.request</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('requested_by', '=', uid)]</field>
+        <field name="help" type="html">
+            <p>Create your purchase requests.</p>
+        </field>
+    </record>
+</odoo>
